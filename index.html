@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katalog Tema Yearbook — XII DPIB 2 (Angkatan 63)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: #090d16; color: #f1f5f9; padding: 24px 16px 96px; line-height: 1.5; }
+  .container { max-width: 1020px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  .badge-top { display: inline-block; background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); padding: 5px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  h1 { font-size: 28px; font-weight: 800; margin-top: 12px; color: #fff; }
+  .subtitle { color: #94a3b8; font-size: 14px; margin-top: 6px; }
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .f-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .f-btn.active { background: #f59e0b; color: #090d16; border-color: #f59e0b; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+  .card.selected { border: 2px solid #10b981; box-shadow: 0 0 20px rgba(16,185,129,0.2); }
+  .card.dimmed { opacity: 0.55; }
+  .img-wrap { position: relative; width: 100%; height: 240px; background: #1e293b; overflow: hidden; cursor: zoom-in; }
+  .img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+  .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(9,13,22,0.8); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+  .tag-pill { position: absolute; top: 12px; left: 12px; background: rgba(9,13,22,0.85); color: #fbbf24; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .vote-pill { position: absolute; top: 12px; right: 12px; background: #10b981; color: #052e16; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .card-body { padding: 18px; }
+  .card-title { font-size: 18px; font-weight: 800; color: #fff; }
+  .card-budget { font-size: 12px; color: #fbbf24; font-weight: 600; margin-top: 4px; }
+  .card-desc { font-size: 13px; color: #cbd5e1; margin-top: 10px; }
+  .card-why { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+  .card-actions { padding: 0 18px 18px; display: flex; gap: 8px; }
+  .btn-vote { flex: 1; background: #f59e0b; color: #090d16; border: none; padding: 11px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .btn-vote.cancel-mode { background: #ef4444; color: #ffffff; }
+  .btn-vote:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
+  .btn-ref { background: #1e293b; color: #e2e8f0; padding: 11px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; border: 1px solid #334155; cursor: pointer; }
+  .summary-box { margin-top: 36px; background: #111827; border: 1px solid #1f2937; border-radius: 18px; padding: 22px; }
+  .summary-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .btn-copy { background: #10b981; color: #052e16; border: none; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .sum-row { display: flex; justify-content: space-between; background: #090d16; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; border: 1px solid #1f2937; }
+  .bottom-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.97); border-top: 1px solid #334155; padding: 12px 16px; z-index: 9000; backdrop-filter: blur(8px); }
+  .bottom-bar.show { display: block; }
+  .bottom-inner { max-width: 1020px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .bottom-info { font-size: 12px; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bottom-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-sm-cancel { background: #ef4444; color: #fff; border: none; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .btn-sm-wa { background: #10b981; color: #052e16; border: none; padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .lightbox { display: none; position: fixed; inset: 0; background: rgba(5,8,15,0.94); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 95vw; max-height: 82vh; object-fit: contain; border-radius: 12px; }
+  .lb-caption { color: #fff; font-size: 15px; font-weight: 700; margin-top: 14px; }
+  .lb-close { position: absolute; top: 18px; right: 22px; background: #ef4444; color: #fff; border: none; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge-top">Deadline Malam Ini • 1 Orang = 1 Pilihan</span>
+    <h1>Pilihan Tema Yearbook — XII DPIB 2</h1>
+    <p class="subtitle">Semua tema di bawah ini 100% BELUM DIPAKAI oleh 21 kelas lain. Klik foto untuk melihat ukuran penuh, lalu pilih 1 tema terbaikmu!</p>
+  </header>
+
+  <div class="filters">
+    <button class="f-btn active" onclick="setFilter('ALL', this)">Semua (6 Tema Terbaik)</button>
+    <button class="f-btn" onclick="setFilter('Estetik', this)">Estetik & Berwibawa</button>
+    <button class="f-btn" onclick="setFilter('Hemat', this)">Hemat / Baju Sendiri</button>
+    <button class="f-btn" onclick="setFilter('Unik', this)">Anti-Mainstream</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="summary-box">
+    <div class="summary-head">
+      <div>
+        <h2 style="font-size:18px;font-weight:800;">Konfirmasi Pilihanmu</h2>
+        <p style="font-size:12px;color:#94a3b8;">Setelah memilih 1 tema, tekan tombol hijau untuk menyalin pilihanmu ke WhatsApp.</p>
+      </div>
+      <button class="btn-copy" onclick="copyWA()">Salin Pilihan ke WhatsApp</button>
+    </div>
+    <div id="summaryList"></div>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-inner">
+    <div class="bottom-info">Dipilih: <strong id="chosenLabel" style="color:#34d399;">-</strong></div>
+    <div class="bottom-btns">
+      <button class="btn-sm-cancel" onclick="resetChoice()">🔄 Ganti Pilihan</button>
+      <button class="btn-sm-wa" onclick="copyWA()">Salin ke WA</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="if(event.target.id==='lightbox')this.classList.remove('open')">
+  <button class="lb-close" onclick="document.getElementById('lightbox').classList.remove('open')">✕ Tutup</button>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-caption" id="lbCap"></div>
+</div>
+
+<script>
+const dataTema = [
+  { id: "dark-academia", title: "1. Dark Academia (Arsitek Klasik)", tag: "Estetik", budget: "Sedang (Pinjam / Thrift)", outfit: "Blazer cokelat/hitam, vest rajut, kemeja putih/krem, celana bahan gelap, dasi, kacamata klasik.", why: "Sangat nyambung dengan identitas anak DPIB/Arsitektur dan 100% belum dipakai kelas lain.", img: "Dark Academia.jpg" },
+  { id: "grunge-90s", title: "2. 90s Grunge / Thrift Flannel", tag: "Hemat", budget: "Super Hemat (Pakai Baju Rumah)", outfit: "Kemeja flanel kotak-kotak, kaos hitam/band, jaket denim, celana jeans/cargo, sepatu kanvas.", why: "Anti ribet dan murah—hampir semua teman sekelas pasti punya kemeja flanel atau jaket jeans.", img: "90s Grunge Flannel.jpg" },
+  { id: "gorpcore", title: "3. Gorpcore / Outdoor Explorer", tag: "Unik", budget: "Hemat - Sedang", outfit: "Jaket parasut/windbreaker, rompi banyak kantong (utility vest), celana cargo, topi rimba/kupluk.", why: "Kesan tangguh ala anak teknik lapangan dan belum ada satu pun kelas yang mengambil konsep outdoor.", img: "Gorpcore Outdoor.jpg" },
+
+  { id: "cyberpunk", title: "4. Cyberpunk / Futuristic Techwear", tag: "Unik", budget: "Sedang", outfit: "Outfit serba hitam/abu gelap, jaket hoodie/tactical, celana cargo hitam, kacamata hitam sporty.", why: "Kesan modern, tajam, dan sangat keren kalau diedit dengan tone warna gelap-neon.", img: "Cyberpunk Techwear.jpg" },
+  { id: "varsity-ivy", title: "5. Ivy League / College Varsity", tag: "Hemat", budget: "Hemat", outfit: "Jaket varsity, sweater kerah V, kemeja oxford, celana chino krem/navy, sneakers putih.", why: "Tampilan kompak ala mahasiswa kampus luar negeri yang rapi dan segar.", img: "Ivy League Varsity.jpg" },
+  { id: "monochrome", title: "6. Monochrome Noir (Hitam-Putih Editorial)", tag: "Estetik", budget: "Super Hemat", outfit: "Bebas model baju (kemeja, turtleneck, jaket kulit, atau dress) asalkan 100% hitam, putih, atau abu.", why: "Solusi paling aman untuk menyatukan selera baju seluruh anak kelas tanpa perlu membeli kostum baru.", img: "Monochrome Hitam-Putih.jpg" }
+];
+
+let selectedId = localStorage.getItem("yb_dpib2_single_choice") || "";
+let currentCat = "ALL";
+
+function render() {
+  const bar = document.getElementById("bottomBar");
+  const chosenObj = dataTema.find(x => x.id === selectedId);
+  bar.classList.toggle("show", !!chosenObj);
+  if (chosenObj) document.getElementById("chosenLabel").textContent = chosenObj.title;
+
+  const list = currentCat === "ALL" ? dataTema : dataTema.filter(x => x.tag === currentCat);
+  document.getElementById("grid").innerHTML = list.map(item => {
+    const isChosen = selectedId === item.id;
+    const isLocked = selectedId !== "" && !isChosen;
+    return `
+      <div class="card ${isChosen ? 'selected' : (isLocked ? 'dimmed' : '')}">
+        <div>
+          <div class="img-wrap" onclick="openModal('${encodeURI(item.img)}', '${item.title}')">
+            <img src="${encodeURI(item.img)}" alt="${item.title}">
+            <span class="tag-pill">${item.tag}</span>
+            <span class="vote-pill">${isChosen ? '✓ Pilihanmu' : '0 Suara'}</span>
+            <span class="zoom-hint">🔍 Lihat Full</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-budget">Estimasi Biaya: ${item.budget}</div>
+            <div class="card-desc"><strong style="color:#fff;">Outfit:</strong> ${item.outfit}</div>
+            <div class="card-why"><strong style="color:#cbd5e1;">Kenapa cocok:</strong> ${item.why}</div>
+          </div>
+        </div>
+        <div class="card-actions">
+          ${isChosen
+            ? `<button class="btn-vote cancel-mode" onclick="resetChoice()">🔄 Ganti Pilihan</button>`
+            : `<button class="btn-vote" ${isLocked ? "disabled" : ""} onclick="chooseTheme('${item.id}')">${isLocked ? 'Terkunci' : '+ Pilih Tema Ini'}</button>`
+          }
+          <button class="btn-ref" onclick="openModal('${encodeURI(item.img)}', '${item.title}')">Lihat Full</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("summaryList").innerHTML = dataTema.map(item => `
+    <div class="sum-row" style="${selectedId === item.id ? 'border-color:#10b981;' : ''}">
+      <span>${item.title}</span>
+      <strong style="color:${selectedId === item.id ? '#34d399' : '#64748b'};">${selectedId === item.id ? '✓ DIPILIH (1 suara)' : '0 suara'}</strong>
+    </div>`).join("");
+}
+
+function chooseTheme(id) { if (!selectedId) { selectedId = id; localStorage.setItem("yb_dpib2_single_choice", id); render(); } }
+function resetChoice() { selectedId = ""; localStorage.removeItem("yb_dpib2_single_choice"); render(); }
+function openModal(src, title) { document.getElementById("lbImg").src = src; document.getElementById("lbCap").textContent = title; document.getElementById("lightbox").classList.add("open"); }
+function setFilter(cat, btn) { currentCat = cat; document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); render(); }
+function copyWA() {
+  const chosenObj = dataTema.find(x => x.id === selectedId);
+  if (!chosenObj) return alert("Pilih 1 tema dulu di atas!");
+  navigator.clipboard.writeText(`*VOTING TEMA YEARBOOK XII DPIB 2 (ANGKATAN 63)*\n\nSaya memilih:\n✅ *${chosenObj.title}*`);
+  alert("Pilihanmu berhasil disalin! Silakan paste ke grup WA kelas.");
+}
+render();
+</script>
+</body>
+</html>
+
